@@ -1,0 +1,14 @@
+{
+  "name": "arbitrage-bot-pt",
+  "version": "0.1.0",
+  "description": "Bot que procura arbitragem de apostas em casas licenciadas em Portugal (SRIJ) e alerta no Telegram",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/index.js --demo",
+    "simulate": "node src/simulate.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

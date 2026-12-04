@@ -1,0 +1,83 @@
+# Bot de arbitragem — casas licenciadas em Portugal
+
+Bot em Node.js que cruza odds 1X2 de casas licenciadas pelo **SRIJ** e avisa
+(no Telegram) quando há **arbitragem**: uma combinação de odds em que a soma dos
+inversos é menor que 1, ou seja, lucro garantido qualquer que seja o resultado.
+
+> ⚠️ Ferramenta educativa. Arbitragem depende de odds desatualizadas, limites de
+> conta e regras de cada casa. Não é dinheiro fácil e não substitui verificação manual.
+> Joga com responsabilidade — Linha SOS Jogador: 1414.
+
+## O que está feito
+
+- `src/arbitrage.js` — motor: encontra a melhor odd por resultado **só entre casas
+  permitidas**, calcula margem, lucro % e divide o bankroll de forma a receber o
+  mesmo em qualquer resultado.
+- `src/fontes/oddsApi.js` — leitura de odds da [The Odds API](https://the-odds-api.com)
+  (`/v4/sports/{sport}/odds`, mercados `h2h`, formato decimal).
+- `src/telegram.js` — envio do alerta formatado para o Telegram.
+- `src/index.js` — ciclo: corre, lista oportunidades e (se ativado) envia; repete a cada `intervaloSegundos`.
+- `src/demo.js` / `src/simulate.js` — dados inventados para testar sem chaves.
+- `test/arbitrage.test.js` — testes do motor (`npm test`).
+
+## Arrancar
+
+```bash
+cd arbitrage-bot
+cp config.example.json config.json     # preenche as chaves
+node src/index.js --demo --uma-vez     # testar sem chaves
+npm test                               # testes
+node src/index.js                      # modo real, em ciclo
+```
+
+Chaves também por variável de ambiente: `THE_ODDS_API_KEY`, `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+### Telegram
+
+1. No Telegram, falar com **@BotFather** → `/newbot` → receber o token.
+2. Falar com o teu bot (enviar-lhe "oi") e abrir
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver o `chat.id`.
+3. Pôr os dois em `config.json` e `"envioAutomatico": true`.
+
+## Casas licenciadas (lista do SRIJ, consultada em dez/2026)
+
+Só apostas desportivas à cota estão listadas:
+
+| Marca | Site | Licença(s) desportivas |
+|---|---|---|
+| Betclic | betclic.pt | 001 |
+| Bwin | bwin.pt | 002 |
+| ESC Online | estorilsolcasinos.pt | 008 |
+| Casino Portugal | casinoportugal.pt | 007 |
+| Casino Solverde | solverde.pt | 024 |
+| Placard.pt | placard.pt | 013 |
+| Betano | betano.pt | 018 |
+| LeBull | lebull.pt | 027 |
+| GoldenPark | goldenpark.pt | 029 |
+| Retabet | retabet.pt | 033 |
+
+Temporariamente suspensas (pedido do operador): **Nossa Aposta** (012), **Luckia** (014), **Moosh** (019/020).
+Sem licença de apostas desportivas à cota: PokerStars, 888, VS Versus Bet, Bacanaplay, YOBINGO, Vincino (só casino/bingo).
+
+Fonte: https://www.srij.turismodeportugal.pt/pt/jogos-e-apostas-online/entidades-licenciadas
+
+## Limites importantes (ler antes de confiar)
+
+1. **A fonte de odds não é oficial das casas.** A The Odds API agrega casas
+   europeias; não garante que a odd venha do domínio `.pt` licenciado. Confirma
+   sempre a odd no site da casa antes de apostar.
+2. **Nenhuma API pública fiavel expõe as odds `.pt`.** O caminho alternativo é
+   scraping de cada casa (frágil, muda de layout, e os termos de uso de várias
+   casas proíbem-no) — não está incluído.
+3. **A arbitragem em Portugal é magra.** Com 10 casas e o imposto de 8% sobre o
+   valor apostado nas apostas desportivas à cota, oportunidades de 1–2% duram
+   segundos e são limitadas por "stake limits" e pelo próprio operador.
+4. **Casas fecham contas** que fazem arbitragem sistemática — é permitido pelas
+   condições deles.
+
+## Próximos passos possíveis
+
+- Acrescentar `odds-api.io` (lista Betclic, Betano e Placard na categoria PT).
+- Alertas também para *value betting* (odd acima da odd justa).
+- Guardar histórico em SQLite e evitar repetir o mesmo alerta.
+- Correr 24/7 num servidor em vez do teu PC.

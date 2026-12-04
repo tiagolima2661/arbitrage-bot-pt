@@ -1,0 +1,39 @@
+{
+  "sport": "soccer",
+  "regions": "eu",
+  "bookmakersPermitidas": [
+    "betclic",
+    "bwin",
+    "estorilsolcasinos",
+    "pokerstars",
+    "casinoportugal",
+    "solverde",
+    "nossaaposta",
+    "placard",
+    "luckia",
+    "888",
+    "betano",
+    "moosh",
+    "versusbet",
+    "bacanaplay",
+    "lebull",
+    "goldenpark",
+    "yobingo",
+    "retabet",
+    "vincino"
+  ],
+  "minMargemPercent": 1.0,
+  "minBookmakers": 2,
+  "bankroll": 100,
+  "maxHorasAntesDoEvento": 48,
+  "intervaloSegundos": 900,
+  "telegram": {
+    "token": "COLA_AQUI_O_TOKEN_DO_BOTFATHER",
+    "chatId": "COLA_AQUI_O_TEU_CHAT_ID"
+  },
+  "api": {
+    "theOddsApiKey": "COLA_AQUI_A_TUA_CHAVE",
+    "oddsApiIoKey": ""
+  },
+  "envioAutomatico": false
+}

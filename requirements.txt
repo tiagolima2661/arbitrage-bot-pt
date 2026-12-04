@@ -1,0 +1,2 @@
+# Dependências: nenhuma. Node.js >= 18 (fetch nativo).
+# Corre com: node src/index.js
