@@ -20,6 +20,17 @@ inversos é menor que 1, ou seja, lucro garantido qualquer que seja o resultado.
 - `src/demo.js` / `src/simulate.js` — dados inventados para testar sem chaves.
 - `test/arbitrage.test.js` — testes do motor (`npm test`).
 
+## Painel web local (com detalhes visuais)
+
+```bash
+node src/servidor.js --demo     # abre em http://localhost:8787
+node src/servidor.js            # modo real
+```
+
+O painel mostra, a cada 5 s: estado do ciclo, eventos analisados, oportunidades ativas
+(com odds, casa e stake por resultado), retorno garantido e histórico dos últimos alertas.
+Porta configurável com `PORT=9000 node src/servidor.js`.
+
 ## Arrancar
 
 ```bash
