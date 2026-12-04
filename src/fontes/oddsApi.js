@@ -23,6 +23,9 @@ const MAPA = {
   '888sport': '888',
   '888': '888',
   unibet: 'unibet',
+  unibet_fr: 'unibet',
+  unibet_nl: 'unibet',
+  unibet_se: 'unibet',
   williamhill: 'williamhill',
   pinnacle: 'pinnacle',
   betfair: 'betfair',
@@ -30,6 +33,7 @@ const MAPA = {
   '1xbet': '1xbet',
   betsson: 'betsson',
   leovegas: 'leovegas',
+  leovegas_se: 'leovegas',
   marathonbet: 'marathonbet',
   betway: 'betway',
   // a API expõe a Betclic pela marca francesa (mesma empresa BEM Operations)

@@ -87,7 +87,15 @@ Por isso há dois tipos de alerta:
 
 Liga/desliga o segundo com `usarReferencia` no `config.json`.
 
-### Quota e limite de sanidade
+### Quota — esgotada a 04/12/2026
+
+O plano grátis (500 pedidos) ficou a zero. Cada ciclo custa 1 pedido por competição.
+Com 11 competições a cada 30 min são ~16 mil pedidos/mês — muito acima dos 500.
+
+Opções: reduzir a lista de competições, subir o intervalo, passar a um plano pago
+da The Odds API (20K pedidos = 30 USD/mês) ou usar outra fonte.
+
+### Limite de sanidade
 
 Odds acima de `oddMaximaSanidade` (5.0 por omissão) não entram nas contas: odds absurdas
 (5.0 contra 5.0) são quase sempre erros da fonte, não arbitragem real.
@@ -98,6 +106,22 @@ Cada competição em `desportos` gasta 1 pedido por ciclo. Com o plano grátis (
 e 8 competições a cada 30 min são ~11,5 mil pedidos/mês — **não cabe**. Para caber:
 baixa a lista a 1–2 competições, ou sobe o intervalo. O valor usado aparece em
 `x-requests-remaining` na resposta da API.
+
+## Casas permitidas
+
+`config.json` -> `bookmakersPermitidas` define exatamente que casas entram nas contas.
+Regra: só casas onde consegues abrir conta e apostar de Portugal.
+
+- **Licenciadas SRIJ** (lista completa do SRIJ): Betclic, Bwin, ESC Online, Casino Portugal,
+  Solverde, Placard, Betano, LeBull, GoldenPark, Retabet, Nossa Aposta, Luckia, Moosh,
+  VS Versus Bet, Bacanaplay, YOBINGO, Vincino, PokerStars, 888.
+- **Internacionais que aceitam PT** (fora do SRIJ): Pinnacle, 1xBet, Betfair, Betsson,
+  Coolbet, Marathonbet, Unibet, William Hill, LeoVegas, Matchbook, Betway.
+- **Excluídas**: casas que a API expõe mas que não estão acessíveis em Portugal
+  (ex.: `betclic_fr`, `winamax_fr`, `pmu_fr`, `unibet_nl`, `unibet_se`, `leovegas_se`,
+  `codere_it`, `tipico_de`, `winamax_de`, `nordicbet`, `gtbets`, `mybookieag`).
+
+Com `somenteCasasReais: true` o motor descarta qualquer casa fora da lista.
 
 ## Limites importantes (ler antes de confiar)
 
