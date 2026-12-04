@@ -1,4 +1,4 @@
-import { REFERENCIA } from './fontes/oddsApi.js';
+import { REFERENCIA } from './fontes/index.js';
 
 /**
  * Motor de arbitragem.

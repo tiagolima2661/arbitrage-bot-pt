@@ -8,7 +8,7 @@
  */
 import { carregarConfig } from './config.js';
 import { encontrarArbitragens, formatarTelegram } from './arbitrage.js';
-import { obterEventos } from './fontes/oddsApi.js';
+import { obterEventos } from './fontes/index.js';
 import { enviarTelegram } from './telegram.js';
 import { eventosDemo } from './demo.js';
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import { carregarConfig } from './config.js';
 import { encontrarArbitragens, formatarTelegram } from './arbitrage.js';
-import { obterEventos } from './fontes/oddsApi.js';
+import { obterEventos } from './fontes/index.js';
 import { eventosDemo } from './demo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

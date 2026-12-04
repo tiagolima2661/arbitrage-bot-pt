@@ -107,6 +107,20 @@ e 8 competições a cada 30 min são ~11,5 mil pedidos/mês — **não cabe**. P
 baixa a lista a 1–2 competições, ou sobe o intervalo. O valor usado aparece em
 `x-requests-remaining` na resposta da API.
 
+## Duas fontes de odds (config.fonte)
+
+| Fonte | Casas PT | Plano grátis | Nota |
+|---|---|---|---|
+| `theoddsapi` | Betclic, 888 | 500 pedidos/mês | **esgotado** a 04/12/2026 |
+| `oddspapi` | **Betano PT**, Betclic, Pinnacle, Betfair, Matchbook, 1xBet... | 250 pedidos/mês | melhor cobertura PT |
+
+Para mudar: em `config.json`, `"fonte": "oddspapi"` e preencher `api.oddsPapiKey`
+(chave grátis em https://oddspapi.io/us/sign-up). Lista de casas em `casasPapi`
+e torneios em `torneiosPapi` (IDs do OddsPapi).
+
+Cada torneio gasta 1 pedido (lista de jogos) + 1 por jogo (odds), por isso com
+250 pedidos/mês a cobertura é pequena: escolhe 1-2 torneios e um intervalo maior.
+
 ## Casas permitidas
 
 `config.json` -> `bookmakersPermitidas` define exatamente que casas entram nas contas.
