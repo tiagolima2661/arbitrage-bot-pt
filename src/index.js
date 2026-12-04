@@ -47,7 +47,7 @@ async function ciclo(cfg) {
 
 async function main() {
   const cfg = carregarConfig(process.env.CONFIG_PATH);
-  console.log(`Modo: ${modoDemo ? 'DEMO' : 'REAL'} · desporto=${cfg.sport} · regiões=${cfg.regions}`);
+  console.log(`Modo: ${modoDemo ? 'DEMO' : 'REAL'} · ${modoDemo ? '1 competição (demo)' : (cfg.desportos?.length || 1) + ' competições'} · regiões=${cfg.regions}`);
   console.log(`Casas permitidas: ${cfg.bookmakersPermitidas.length} · margem mínima: ${cfg.minMargemPercent}% · bankroll: ${cfg.bankroll} €`);
 
   if (args.includes('--uma-vez')) {

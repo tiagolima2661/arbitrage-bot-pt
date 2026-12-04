@@ -32,12 +32,22 @@ const MAPA = {
   leovegas: 'leovegas',
   marathonbet: 'marathonbet',
   betway: 'betway',
+  // a API expõe a Betclic pela marca francesa (mesma empresa BEM Operations)
+  betclic_fr: 'betclic',
+  // 'sport888' é a 888; fica de fora da lista PT (sem licença de apostas à cota)
 };
 
 function mapear(chave) {
   const k = String(chave || '').toLowerCase();
   return MAPA[k] || k;
 }
+
+/**
+ * Livros que a API expõe mas que NÃO são casas licenciadas em PT.
+ * Servem para detetar arbitragem contra uma casa de referência (Pinnacle),
+ * nunca para apostar — o utilizador aposta na casa PT com a mesma odd.
+ */
+export const REFERENCIA = ['pinnacle'];
 
 /** Converte um evento da The Odds API para o formato interno (1X2). */
 export function converterEvento(ev) {
@@ -65,11 +75,8 @@ export function converterEvento(ev) {
   };
 }
 
-export async function obterEventos(cfg, { fetchImpl = fetch } = {}) {
-  if (!cfg.api.theOddsApiKey) {
-    throw new Error('Falta api.theOddsApiKey (The Odds API) no config.json ou na variável THE_ODDS_API_KEY.');
-  }
-  const url = new URL(`${BASE}/sports/${encodeURIComponent(cfg.sport)}/odds`);
+async function pedirOdds(cfg, desporto, fetchImpl) {
+  const url = new URL(`${BASE}/sports/${encodeURIComponent(desporto)}/odds`);
   url.searchParams.set('apiKey', cfg.api.theOddsApiKey);
   url.searchParams.set('regions', cfg.regions);
   url.searchParams.set('markets', 'h2h');
@@ -79,8 +86,41 @@ export async function obterEventos(cfg, { fetchImpl = fetch } = {}) {
   const r = await fetchImpl(url);
   if (!r.ok) {
     const texto = await r.text().catch(() => '');
-    throw new Error(`The Odds API respondeu ${r.status}: ${texto.slice(0, 200)}`);
+    const erro = new Error(`The Odds API respondeu ${r.status}: ${texto.slice(0, 200)}`);
+    erro.status = r.status;
+    throw erro;
   }
-  const dados = await r.json();
-  return dados.map(converterEvento);
+  const restantes = r.headers?.get?.('x-requests-remaining');
+  return { dados: await r.json(), restantes: restantes != null ? Number(restantes) : null };
+}
+
+/**
+ * Lê as odds dos desportos configurados (cfg.desportos) e devolve todos os
+ * eventos no formato interno. Cada desporto gasta 1 pedido da quota.
+ * Uma liga sem eventos não é erro (a API responde 404 nesse caso).
+ */
+export async function obterEventos(cfg, { fetchImpl = fetch } = {}) {
+  if (!cfg.api.theOddsApiKey) {
+    throw new Error('Falta api.theOddsApiKey (The Odds API) no config.json ou na variável THE_ODDS_API_KEY.');
+  }
+  const desportos = cfg.desportos?.length ? cfg.desportos : [cfg.sport];
+  const eventos = [];
+  const erros = [];
+  let restantes = null;
+
+  for (const desporto of desportos) {
+    try {
+      const { dados, restantes: r } = await pedirOdds(cfg, desporto, fetchImpl);
+      if (r != null) restantes = r;
+      eventos.push(...dados.map(converterEvento));
+    } catch (e) {
+      if (e.status === 404) continue; // liga sem jogos agora
+      erros.push(`${desporto}: ${e.message}`);
+      if (e.status === 401 || e.status === 429) break; // chave inválida ou quota esgotada
+    }
+  }
+
+  if (!eventos.length && erros.length) throw new Error(erros.join(' | '));
+  if (erros.length) console.warn('Avisos da API:', erros.join(' | '));
+  return Object.assign(eventos, { restantes });
 }

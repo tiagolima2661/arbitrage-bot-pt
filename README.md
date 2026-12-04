@@ -72,6 +72,28 @@ Sem licença de apostas desportivas à cota: PokerStars, 888, VS Versus Bet, Bac
 
 Fonte: https://www.srij.turismodeportugal.pt/pt/jogos-e-apostas-online/entidades-licenciadas
 
+## Fonte de odds real e o que ela cobre
+
+A API expõe, na região `eu`, estas casas mapeadas para Portugal:
+**Betclic** (chave `betclic_fr` — mesma empresa, BEM Operations) e **888** (`sport888`, sem licença de apostas à cota, por isso fora da lista).
+
+As restantes casas PT (Bwin, Betano, Solverde, Placard, ESC Online...) **não estão na API**.
+Por isso há dois tipos de alerta:
+
+| Modo | O que significa |
+|---|---|
+| `pt` | arbitragem só com odds de casas licenciadas em PT — é raro e pode não existir |
+| `referencia` 🎯 | arbitragem entre casas de referência (Pinnacle, Matchbook, 1xBet...). É real no mercado, mas tens de encontrar a mesma odd na casa PT antes de apostar |
+
+Liga/desliga o segundo com `usarReferencia` no `config.json`.
+
+### Quota
+
+Cada competição em `desportos` gasta 1 pedido por ciclo. Com o plano grátis (500/mês)
+e 8 competições a cada 30 min são ~11,5 mil pedidos/mês — **não cabe**. Para caber:
+baixa a lista a 1–2 competições, ou sobe o intervalo. O valor usado aparece em
+`x-requests-remaining` na resposta da API.
+
 ## Limites importantes (ler antes de confiar)
 
 1. **A fonte de odds não é oficial das casas.** A The Odds API agrega casas

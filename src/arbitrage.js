@@ -1,3 +1,5 @@
+import { REFERENCIA } from './fontes/oddsApi.js';
+
 /**
  * Motor de arbitragem.
  *
@@ -30,6 +32,7 @@ function melhorOdd(lista) {
     .reduce((best, x) => (best && best.preco >= x.preco ? best : x), null);
 }
 
+
 /**
  * @param {Array} eventos eventos no formato interno
  * @param {object} cfg configuração carregada
@@ -53,7 +56,25 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
       if (!m) { valido = false; break; }
       melhores[k] = m;
     }
-    if (!valido) continue;
+
+    // Sem odds das casas PT não há arbitragem. Com usarReferencia ligado,
+    // calcula-se também contra as casas de referência (Pinnacle): a
+    // oportunidade é real, mas é o utilizador que tem de encontrar a odd
+    // equivalente no site da casa portuguesa.
+    let modo = 'pt';
+    let somaMargem = 0;
+    if (!valido) {
+      if (!cfg.usarReferencia) continue;
+      for (const k of chaves) {
+        const lista = (ev.odds[k] || []).filter((o) => REFERENCIA.includes(String(o.bookmaker).toLowerCase()));
+        const m = melhorOdd(lista);
+        if (!m) { valido = false; break; }
+        melhores[k] = m;
+        somaMargem += 1 / m.preco;
+      }
+      if (!valido || somaMargem >= 1) continue;
+      modo = 'referencia';
+    }
 
     const melhoresOdds = chaves.map((k) => melhores[k].preco);
     const margem = calcularMargem(melhoresOdds);
@@ -63,7 +84,7 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
     if (lucroPercent < cfg.minMargemPercent) continue;
 
     const casasDistintas = new Set(chaves.map((k) => melhores[k].bookmaker.toLowerCase())).size;
-    if (casasDistintas < cfg.minBookmakers) continue;
+    if (modo === 'pt' && casasDistintas < cfg.minBookmakers) continue;
 
     const { stakes, retorno, lucro } = calcularStakes(melhoresOdds, cfg.bankroll);
 
@@ -71,6 +92,7 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
       evento: `${ev.casa} vs ${ev.fora}`,
       liga: ev.liga,
       comecaEm: ev.comecaEm,
+      modo,
       margem: Number(margem.toFixed(5)),
       lucroPercent: Number(lucroPercent.toFixed(2)),
       apostaTotal: cfg.bankroll,
@@ -96,10 +118,13 @@ export function formatarTelegram(ops) {
       (a) => `  • ${a.resultado} — ${a.odd.toFixed(2)} @ <b>${a.casa}</b> → <b>${a.stake.toFixed(2)} €</b>`,
     );
     return [
-      `⚡ <b>${op.lucroPercent.toFixed(2)}%</b> — ${op.evento}`,
+      `⚡ <b>${op.lucroPercent.toFixed(2)}%</b> — ${op.evento}${op.modo === 'referencia' ? ' 🎯' : ''}`,
       `  ${op.liga || ''}${op.comecaEm ? ` · ${new Date(op.comecaEm).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon' })}` : ''}`,
       ...linhas,
       `  Total: ${op.apostaTotal.toFixed(2)} € → retorno garantido ${op.retornoGarantido.toFixed(2)} €`,
+      ...(op.modo === 'referencia'
+        ? ['  🎯 Odds de referência (Pinnacle) — confirma se a casa PT tem a mesma odd antes de apostar.']
+        : []),
     ].join('\n');
   });
   return `📊 <b>Arbitragem — casas licenciadas em PT</b>\n\n${blocos.join('\n\n')}`;

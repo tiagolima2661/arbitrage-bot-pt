@@ -7,7 +7,18 @@ export const RAIZ = path.resolve(__dirname, '..');
 
 const PADRAO = {
   sport: 'soccer',
+  desportos: [
+    'soccer_portugal_primeira_liga',
+    'soccer_epl',
+    'soccer_spain_la_liga',
+    'soccer_italy_serie_a',
+    'soccer_germany_bundesliga',
+    'soccer_france_ligue_one',
+    'soccer_uefa_champs_league',
+    'soccer_uefa_europa_league',
+  ],
   regions: 'eu',
+  usarReferencia: true,
   bookmakersPermitidas: [
     'betclic', 'bwin', 'estorilsolcasinos', 'pokerstars', 'casinoportugal',
     'solverde', 'nossaaposta', 'placard', 'luckia', '888', 'betano', 'moosh',
@@ -17,7 +28,7 @@ const PADRAO = {
   minBookmakers: 2,
   bankroll: 100,
   maxHorasAntesDoEvento: 48,
-  intervaloSegundos: 900,
+  intervaloSegundos: 1800,
   telegram: { token: '', chatId: '' },
   api: { theOddsApiKey: '', oddsApiIoKey: '' },
   envioAutomatico: false,
