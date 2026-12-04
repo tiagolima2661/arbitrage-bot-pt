@@ -34,13 +34,39 @@ test('stakes devolvem o mesmo em todos os resultados', () => {
 
 test('encontra oportunidade e ignora casas fora da lista', () => {
   const ev = evento({
-    casa: [{ bookmaker: 'betclic', preco: 2.6 }, { bookmaker: 'pinnacle', preco: 9 }],
+    casa: [{ bookmaker: 'betclic', preco: 2.6 }],
     empate: [{ bookmaker: 'betano', preco: 3.55 }],
     fora: [{ bookmaker: 'bwin', preco: 3.1 }],
   });
   const ops = encontrarArbitragens([ev], cfg);
   assert.equal(ops.length, 1);
-  assert.equal(ops[0].apostas[0].casa, 'betclic'); // não 'pinnacle'
+  assert.equal(ops[0].modo, 'pt');
+  assert.equal(ops[0].apostas[0].casa, 'betclic');
+});
+
+test('modo referencia usa a melhor odd de qualquer casa', () => {
+  const ev = evento({
+    casa: [{ bookmaker: 'matchbook', preco: 4.5 }],
+    empate: [{ bookmaker: '1xbet', preco: 3.65 }],
+    fora: [{ bookmaker: '1xbet', preco: 2.08 }],
+  });
+  const sem = encontrarArbitragens([ev], cfg);
+  assert.equal(sem.length, 0); // fora da lista PT
+  const com = encontrarArbitragens([ev], { ...cfg, usarReferencia: true });
+  assert.equal(com.length, 1);
+  assert.equal(com[0].modo, 'referencia');
+  assert.equal(com[0].apostas[0].casa, 'matchbook');
+});
+
+test('desportos sem empate usam só dois resultados', () => {
+  const ev = { ...evento({
+    casa: [{ bookmaker: 'betclic', preco: 2.05 }],
+    empate: [],
+    fora: [{ bookmaker: 'betano', preco: 2.05 }],
+  }), doisResultados: true };
+  const ops = encontrarArbitragens([ev], cfg);
+  assert.equal(ops.length, 1);
+  assert.equal(ops[0].apostas.length, 2);
 });
 
 test('sem arbitragem quando a margem é >= 1', () => {

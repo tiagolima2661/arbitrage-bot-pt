@@ -26,9 +26,9 @@ export function calcularStakes(melhoresOdds, bankroll) {
   return { stakes, retorno, lucro: retorno - bankroll };
 }
 
-function melhorOdd(lista) {
+function melhorOdd(lista, oddMax = Infinity) {
   return (lista || [])
-    .filter((x) => Number.isFinite(x.preco) && x.preco > 1)
+    .filter((x) => Number.isFinite(x.preco) && x.preco > 1 && x.preco <= oddMax)
     .reduce((best, x) => (best && best.preco >= x.preco ? best : x), null);
 }
 
@@ -43,38 +43,26 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
   const resultados = [];
 
   for (const ev of eventos) {
-    // o filtro de janela é por evento: o horário vem do evento, não da odd
+    // o filtro de janela é por evento: o horário vem do evento, não da odd.
+    // Só corta o futuro distante — jogos já a decorrer continuam a ser analisados.
     if (ev.comecaEm && Date.parse(ev.comecaEm) > agora + cfg.maxHorasAntesDoEvento * 3600 * 1000) continue;
 
-    const chaves = ['casa', 'empate', 'fora'];
+    const chaves = ev.doisResultados ? ['casa', 'fora'] : ['casa', 'empate', 'fora'];
+    // Estratégia de mercado (sempre a melhor odd de QUALQUER casa):
+    //  - se todas as pernas vierem de casas licenciadas em PT -> modo 'pt'
+    //  - senão -> modo 'referencia' (é preciso replicar a odd na casa PT)
     const melhores = {};
     let valido = true;
-
     for (const k of chaves) {
-      const lista = (ev.odds[k] || []).filter((o) => permitidas.has(String(o.bookmaker).toLowerCase()));
-      const m = melhorOdd(lista);
+      const m = melhorOdd(ev.odds[k] || [], cfg.oddMaximaSanidade ?? Infinity);
       if (!m) { valido = false; break; }
       melhores[k] = m;
     }
+    if (!valido) continue;
 
-    // Sem odds das casas PT não há arbitragem. Com usarReferencia ligado,
-    // calcula-se também contra as casas de referência (Pinnacle): a
-    // oportunidade é real, mas é o utilizador que tem de encontrar a odd
-    // equivalente no site da casa portuguesa.
-    let modo = 'pt';
-    let somaMargem = 0;
-    if (!valido) {
-      if (!cfg.usarReferencia) continue;
-      for (const k of chaves) {
-        const lista = (ev.odds[k] || []).filter((o) => REFERENCIA.includes(String(o.bookmaker).toLowerCase()));
-        const m = melhorOdd(lista);
-        if (!m) { valido = false; break; }
-        melhores[k] = m;
-        somaMargem += 1 / m.preco;
-      }
-      if (!valido || somaMargem >= 1) continue;
-      modo = 'referencia';
-    }
+    const casasPT = chaves.every((k) => permitidas.has(String(melhores[k].bookmaker).toLowerCase()));
+    const modo = casasPT ? 'pt' : 'referencia';
+    if (modo === 'referencia' && !cfg.usarReferencia) continue;
 
     const melhoresOdds = chaves.map((k) => melhores[k].preco);
     const margem = calcularMargem(melhoresOdds);
@@ -84,7 +72,7 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
     if (lucroPercent < cfg.minMargemPercent) continue;
 
     const casasDistintas = new Set(chaves.map((k) => melhores[k].bookmaker.toLowerCase())).size;
-    if (modo === 'pt' && casasDistintas < cfg.minBookmakers) continue;
+    if (casasDistintas < (cfg.minBookmakers || 2)) continue;
 
     const { stakes, retorno, lucro } = calcularStakes(melhoresOdds, cfg.bankroll);
 
@@ -104,6 +92,7 @@ export function encontrarArbitragens(eventos, cfg, agora = Date.now()) {
         odd: melhores[k].preco,
         stake: Number(stakes[i].toFixed(2)),
       })),
+      desporto: ev.desporto,
     });
   }
 

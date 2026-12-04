@@ -83,9 +83,14 @@ Por isso há dois tipos de alerta:
 | Modo | O que significa |
 |---|---|
 | `pt` | arbitragem só com odds de casas licenciadas em PT — é raro e pode não existir |
-| `referencia` 🎯 | arbitragem entre casas de referência (Pinnacle, Matchbook, 1xBet...). É real no mercado, mas tens de encontrar a mesma odd na casa PT antes de apostar |
+| `referencia` 🎯 | arbitragem de mercado: melhores odds de qualquer casa coberta pela API (Pinnacle, Coolbet, 1xBet, Marathonbet, Matchbook...). É real no mercado, mas tens de encontrar a mesma odd numa casa PT antes de apostar |
 
 Liga/desliga o segundo com `usarReferencia` no `config.json`.
+
+### Quota e limite de sanidade
+
+Odds acima de `oddMaximaSanidade` (5.0 por omissão) não entram nas contas: odds absurdas
+(5.0 contra 5.0) são quase sempre erros da fonte, não arbitragem real.
 
 ### Quota
 

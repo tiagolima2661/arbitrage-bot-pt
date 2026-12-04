@@ -61,9 +61,14 @@ export function converterEvento(ev) {
       if (!Number.isFinite(preco)) continue;
       if (out.name === ev.home_team) odds.casa.push({ bookmaker, preco });
       else if (out.name === ev.away_team) odds.fora.push({ bookmaker, preco });
-      else odds.empate.push({ bookmaker, preco });
+      else if (out.name === 'Draw' || /^draw$/i.test(out.name)) odds.empate.push({ bookmaker, preco });
     }
   }
+  // desportos sem empate (NBA, NFL, MMA, boxe...) só têm dois resultados.
+  // O hóquei tem empate no tempo regulamentar, por isso não entra nesta lista.
+  const semEmpate = /^(basketball|americanfootball|mma|boxing|tennis|baseball|aussierules)/.test(ev.sport_key || '');
+  if (semEmpate) odds.empate = [];
+  const doisResultados = semEmpate;
   return {
     id: ev.id,
     desporto: ev.sport_key,
@@ -71,6 +76,7 @@ export function converterEvento(ev) {
     comecaEm: ev.commence_time,
     casa: ev.home_team,
     fora: ev.away_team,
+    doisResultados,
     odds,
   };
 }
