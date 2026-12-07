@@ -51,7 +51,7 @@ function mapear(chave) {
  * Servem para detetar arbitragem contra uma casa de referência (Pinnacle),
  * nunca para apostar — o utilizador aposta na casa PT com a mesma odd.
  */
-export const REFERENCIA = ['pinnacle'];
+export const REFERENCIA = new Set(['pinnacle', 'betfair_ex_eu', 'matchbook', 'smarkets', 'betdex', 'betclic']);
 
 /** Converte um evento da The Odds API para o formato interno (1X2). */
 export function converterEvento(ev) {

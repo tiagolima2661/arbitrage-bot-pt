@@ -107,6 +107,29 @@ e 8 competições a cada 30 min são ~11,5 mil pedidos/mês — **não cabe**. P
 baixa a lista a 1–2 competições, ou sobe o intervalo. O valor usado aparece em
 `x-requests-remaining` na resposta da API.
 
+## Value bets (em vez de arbitragem)
+
+O motor agora procura **apostas de valor**, não arbitragem:
+1. calcula a probabilidade "real" de cada resultado a partir das casas de
+   referência (Pinnacle, Betfair, Matchbook), sem margem;
+2. se não houver duas casas de referência, usa a mediana das probabilidades
+   de todas as casas do evento;
+3. compara com a melhor odd disponível e calcula `EV% = odd x prob_real - 1`;
+4. sugere stake por **Kelly fracionado** (1/4 de Kelly, máximo 5% da banca).
+
+Ajustes em `config.json`: `valueMinEVPercent` (2), `valueMaxEVPercent` (40,
+corta odds quase certamente erradas) e `kellyFracao` (0.25).
+
+Value bet **não** é lucro garantido: é lucro esperado positivo a longo prazo.
+
+## Fontes de odds
+
+| Fonte (`config.fonte`) | Chave? | Casas | Nota |
+|---|---|---|---|
+| `betclic` | não | Betclic PT | lê a página pública da Betclic; **bloqueia pedidos automáticos** com frequência (403) |
+| `oddspapi` | sim (grátis, 250/mês) | Betano PT, Betfair, Matchbook, Pinnacle... | a mais fiável |
+| `theoddsapi` | sim (500/mês) | Betclic, 888 | quota esgotada |
+
 ## Duas fontes de odds (config.fonte)
 
 | Fonte | Casas PT | Plano grátis | Nota |

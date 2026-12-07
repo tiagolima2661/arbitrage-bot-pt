@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import { carregarConfig } from './config.js';
-import { encontrarArbitragens, formatarTelegram } from './arbitrage.js';
+import { encontrarValueBets, formatarTelegramValue } from './value.js';
 import { obterEventos } from './fontes/index.js';
 import { eventosDemo } from './demo.js';
 
@@ -30,12 +30,12 @@ const estado = {
 async function ciclo() {
   try {
     const eventos = modoDemo ? eventosDemo() : await obterEventos(cfg);
-    const ops = encontrarArbitragens(eventos, cfg);
+    const ops = encontrarValueBets(eventos, cfg);
     const agora = new Date().toISOString();
 
     // novos alertas entram no histórico (evita duplicados por evento+odds)
     for (const op of ops) {
-      const chave = `${op.evento}|${op.apostas.map((a) => a.odd).join(',')}`;
+      const chave = `${op.evento}|${op.selecao}|${op.casa}|${op.odd}`;
       if (!estado.historico.some((h) => h.chave === chave)) {
         estado.historico.unshift({ chave, ...op, vistoEm: agora });
       }
@@ -74,7 +74,7 @@ const servidor = http.createServer(async (req, res) => {
         casas: cfg.bookmakersPermitidas.length,
         desporto: cfg.sport,
       },
-      telegram: formatarTelegram(estado.oportunidades),
+      telegram: formatarTelegramValue(estado.oportunidades),
     }));
     return;
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arbitragem PT — painel</title>
+<title>Value Bets PT — painel</title>
 <style>
   :root {
     --bg: #0b0f14;
@@ -133,7 +133,7 @@
   <div class="marca">
     <div class="logo">A</div>
     <div>
-      <h1>Arbitragem PT</h1>
+      <h1>Value Bets PT</h1>
       <div class="sub">Casas licenciadas pelo SRIJ · odds 1X2</div>
     </div>
   </div>
@@ -149,14 +149,14 @@
 
   <section class="cartoes">
     <div class="cartao">
-      <div class="rotulo">Arbitragens agora</div>
+      <div class="rotulo">Value bets agora</div>
       <div class="valor verde" id="kpi-ops">—</div>
       <div class="nota" id="kpi-ops-nota">&nbsp;</div>
     </div>
     <div class="cartao">
-      <div class="rotulo">Melhor margem</div>
+      <div class="rotulo">Melhor EV</div>
       <div class="valor amarelo" id="kpi-melhor">—</div>
-      <div class="nota">lucro garantido</div>
+      <div class="nota">lucro esperado</div>
     </div>
     <div class="cartao">
       <div class="rotulo">Eventos analisados</div>
@@ -164,13 +164,13 @@
       <div class="nota" id="kpi-desporto">&nbsp;</div>
     </div>
     <div class="cartao">
-      <div class="rotulo">Bankroll por aposta</div>
+      <div class="rotulo">Banca</div>
       <div class="valor" id="kpi-bankroll">—</div>
       <div class="nota" id="kpi-casas">&nbsp;</div>
     </div>
   </section>
 
-  <h2>Oportunidades ativas</h2>
+  <h2>Value bets ativas</h2>
   <div id="oportunidades"></div>
 
   <div class="duas" style="margin-top:26px">
@@ -179,13 +179,13 @@
       <div class="lista-eventos" id="eventos"></div>
     </div>
     <div>
-      <h2>Histórico de alertas</h2>
+      <h2>Histórico de value bets</h2>
       <div class="lista-eventos" id="historico"></div>
     </div>
   </div>
 
   <p class="nota-fim">
-    Ferramenta educativa. Confirma sempre a odd no site da casa antes de apostar.
+    Value bet não é lucro garantido: é lucro esperado positivo a longo prazo. Confirma sempre a odd no site da casa antes de apostar.
     Jogo responsável — Linha SOS Jogador: 1414.
   </p>
 </main>
@@ -196,30 +196,30 @@ const fmtData = (iso) => iso ? new Date(iso).toLocaleString('pt-PT', { timeZone:
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function renderOp(op) {
-  const linhas = op.apostas.map((a) => `
-    <tr>
-      <td>${esc(a.resultado)}</td>
-      <td><span class="casa">${esc(a.casa)}</span></td>
-      <td class="num odd">${a.odd.toFixed(2)}</td>
-      <td class="num stake">${fmtEUR(a.stake)}</td>
-    </tr>`).join('');
+  const justa = op.oddJusta.toFixed(2);
+  const dif = ((op.odd / op.oddJusta - 1) * 100).toFixed(1);
   return `
   <article class="oportunidade">
     <div class="op-topo">
       <div>
-        <div class="op-titulo">${esc(op.evento)}</div>
-        <div class="op-meta">${esc(op.liga || '')} · ${fmtData(op.comecaEm)}</div>
+        <div class="op-titulo">${esc(op.selecao)} <span class="casa">@ ${esc(op.casa)}</span></div>
+        <div class="op-meta">${esc(op.evento)} · ${esc(op.liga || '')} · ${fmtData(op.comecaEm)}</div>
       </div>
-      <div class="badge-lucro">+${op.lucroPercent.toFixed(2)}%<small>lucro garantido</small></div>
+      <div class="badge-lucro">+${op.evPercent.toFixed(2)}%<small>valor esperado</small></div>
     </div>
     <table>
-      <thead><tr><th>Resultado</th><th>Casa</th><th>Odd</th><th>Apostar</th></tr></thead>
-      <tbody>${linhas}</tbody>
+      <thead><tr><th>Odd da casa</th><th>Odd justa</th><th>Prob. real</th><th>Apostar</th></tr></thead>
+      <tbody><tr>
+        <td class="num odd">${op.odd.toFixed(2)}</td>
+        <td class="num">${justa} <span class="quando">(${dif > 0 ? '+' : ''}${dif}%)</span></td>
+        <td class="num">${op.probReal.toFixed(1)}% <span class="quando">vs ${op.probCasa.toFixed(1)}%</span></td>
+        <td class="num stake">${fmtEUR(op.stake)}</td>
+      </tr></tbody>
     </table>
     <div class="rodape-op">
-      <span>Total apostado <b>${fmtEUR(op.apostaTotal)}</b></span>
-      <span>Retorno em qualquer resultado <b class="verde">${fmtEUR(op.retornoGarantido)}</b></span>
-      <span>Lucro <b class="verde">${fmtEUR(op.lucroGarantido)}</b></span>
+      <span>Stake <b>${op.stakePct.toFixed(2)}%</b> da banca (Kelly 1/4)</span>
+      <span>Retorno potencial <b class="verde">${fmtEUR(op.retornoPotencial)}</b></span>
+      <span>Lucro esperado <b class="verde">${fmtEUR(op.lucroEsperado)}</b></span>
     </div>
   </article>`;
 }
@@ -236,28 +236,28 @@ async function atualizar() {
 
     const avisos = [];
     if (s.erro) avisos.push(`<div class="alerta"><b>Erro no ciclo:</b> ${esc(s.erro)}</div>`);
-    if (s.modo === 'DEMO') avisos.push('<div class="aviso-demo"><b>Modo demonstração</b> — as odds são inventadas, só para ver o formato dos alertas. Adiciona a chave da The Odds API para analisar jogos reais.</div>');
+    if (s.modo === 'DEMO') avisos.push('<div class="aviso-demo"><b>Modo demonstração</b> — as odds são inventadas, só para ver o formato dos alertas. Adiciona uma chave de API de odds (OddsPapi ou The Odds API) para analisar jogos reais.</div>');
     document.getElementById('avisos').innerHTML = avisos.join('');
 
     const ops = s.oportunidades || [];
     document.getElementById('kpi-ops').textContent = ops.length;
-    document.getElementById('kpi-ops-nota').textContent = ops.length ? 'acima da margem mínima' : 'nenhuma acima do limite';
-    document.getElementById('kpi-melhor').textContent = ops.length ? ops[0].lucroPercent.toFixed(2) + '%' : '—';
+    document.getElementById('kpi-ops-nota').textContent = ops.length ? `acima de ${s.config.valueMinEVPercent}% EV` : 'nenhuma acima do limite';
+    document.getElementById('kpi-melhor').textContent = ops.length ? '+' + ops[0].evPercent.toFixed(2) + '%' : '—';
     document.getElementById('kpi-eventos').textContent = (s.eventos || []).length;
-    document.getElementById('kpi-desporto').textContent = `${s.config.desporto} · margem min. ${s.config.minMargemPercent}%`;
+    document.getElementById('kpi-desporto').textContent = `${s.config.desporto} · EV min. ${s.config.valueMinEVPercent}%`;
     document.getElementById('kpi-bankroll').textContent = fmtEUR(s.config.bankroll);
-    document.getElementById('kpi-casas').textContent = `${s.config.casas} casas permitidas`;
+    document.getElementById('kpi-casas').textContent = `${s.config.casas} casas · Kelly ${Math.round((s.config.kellyFracao ?? 0.25) * 100)}%`;
 
     document.getElementById('oportunidades').innerHTML = ops.length
       ? ops.map(renderOp).join('')
-      : `<div class="vazio"><strong>Sem arbitragens neste momento</strong>O bot está a vigiar o mercado — o próximo ciclo é dentro de ${Math.round(s.config.intervaloSegundos / 60)} min.</div>`;
+      : `<div class="vazio"><strong>Sem value bets neste momento</strong>O bot está a vigiar o mercado — o próximo ciclo é dentro de ${Math.round(s.config.intervaloSegundos / 60)} min.</div>`;
 
     document.getElementById('eventos').innerHTML = (s.eventos || []).length
       ? s.eventos.map((e) => `<div class="evento"><span>${esc(e.evento)}<div class="quando">${esc(e.liga || '')}</div></span><span class="quando">${fmtData(e.comecaEm)}</span></div>`).join('')
       : '<div class="evento">Sem eventos carregados.</div>';
 
     document.getElementById('historico').innerHTML = (s.historico || []).length
-      ? s.historico.slice(0, 12).map((h) => `<div class="hist-item"><span>${esc(h.evento)}<div class="quando">${fmtData(h.vistoEm)}</div></span><span class="verde" style="font-weight:700">+${h.lucroPercent.toFixed(2)}%</span></div>`).join('')
+      ? s.historico.slice(0, 12).map((h) => `<div class="hist-item"><span>${esc(h.selecao || h.evento)} @ ${esc(h.casa || '')}<div class="quando">${esc(h.evento)} · ${fmtData(h.vistoEm)}</div></span><span class="verde" style="font-weight:700">+${h.evPercent.toFixed(2)}%</span></div>`).join('')
       : '<div class="evento">Ainda sem alertas.</div>';
   } catch (e) {
     document.getElementById('ponto-estado').className = 'ponto erro';
